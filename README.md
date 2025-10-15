@@ -1,4 +1,4 @@
-# OSINT UA Capture — osint_ua_server.py
+# OSINT UA Capture
 Pequeña herramienta en Python para dos tareas OSINT / pruebas rápidas:
 - Hacer fetch a una URL y mostrar las cabeceras de seguridad detectadas (HSTS, CSP, X-Frame-Options, etc.).
 - Levantar un servidor HTTP ligero que captura y muestra en consola las cabeceras User-Agent (y metadatos básicos) de las peticiones entrantes.
