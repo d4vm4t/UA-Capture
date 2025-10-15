@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""
-osint_ua_server.py
-
-Uso:
-  - Levantar servidor que captura User-Agent (solo imprime en consola):
-      python osint_ua_server.py --serve --host 0.0.0.0 --port 8080
-
-  - Hacer fetch y mostrar cabeceras de seguridad de un sitio:
-      python osint_ua_server.py --fetch https://example.com --timeout 10
-
-Nota: esta versiÃ³n NO guarda salidas en CSV.
-"""
 
 import argparse
 import datetime
@@ -19,7 +7,7 @@ import socketserver
 import urllib.parse
 import sys
 
-# Intentamos usar requests (mÃ¡s cÃ³modo), si no estÃ¡ disponible usamos urllib
+# Intentamos usar requests
 try:
     import requests  # type: ignore
     HAS_REQUESTS = True
@@ -49,7 +37,7 @@ SECURITY_HEADERS = [
 # ---------------------------
 def fetch_security_headers(url: str, timeout: int = 10, user_agent: str | None = None) -> dict:
     """
-    Realiza una peticiÃ³n GET a `url` y devuelve un dict con las cabeceras encontradas.
+    Realiza una petición GET a `url` y devuelve un dict con las cabeceras encontradas.
     """
     headers = {}
     if user_agent:
@@ -79,12 +67,12 @@ def fetch_security_headers(url: str, timeout: int = 10, user_agent: str | None =
         resp_headers = {k: v for k, v in res.getheaders()}
         conn.close()
 
-    # Filtramos solo las cabeceras de interÃ©s (las de seguridad primero)
+    # Filtramos solo las cabeceras de interés (las de seguridad primero)
     out = {}
     for h in SECURITY_HEADERS:
         if h in resp_headers:
             out[h] = resp_headers[h]
-    # AÃ±adimos otras cabeceras que puedan ser interesantes
+    # Añadimos otras cabeceras que puedan ser interesantes
     for k, v in resp_headers.items():
         if k not in out:
             out[k] = v
@@ -123,7 +111,7 @@ class UARequestHandler(http.server.BaseHTTPRequestHandler):
         x_forwarded_for = self.headers.get("X-Forwarded-For", "")
         path = self.path
         now = datetime.datetime.now(datetime.UTC).isoformat()
-        # Imprimimos una lÃ­nea con la informaciÃ³n relevante
+        # Imprimimos una línea con la información relevante
         print(f"[{now}] {self.command} {self.client_address[0]} {path} UA: {ua} | Referer: {referer} | Accept: {accept} | XFF: {x_forwarded_for}")
 
     def do_GET(self):
@@ -144,7 +132,6 @@ class UARequestHandler(http.server.BaseHTTPRequestHandler):
         content_length = int(self.headers.get("Content-Length", 0))
         post_body = self.rfile.read(content_length) if content_length else b""
         self._record_request()
-        # Opcional: mostrar tamaÃ±o del body en consola
         now = datetime.datetime.now(datetimeUTC).isoformat()
         print(f"[{now}] POST body length: {len(post_body)}")
         self.send_response(204)
@@ -191,3 +178,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
